@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import product_card %}
+
+{% block title %}Shop all — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="listing-intro">
+    <p class="eyebrow">The collection</p>
+    <h1>Everyday, considered.</h1>
+    <p>Explore useful pieces for a little more ease in your day.</p>
+</section>
+
+<section class="catalog section">
+    <form class="filter-bar" id="product-search" method="get" action="{{ url_for('products') }}">
+        <label class="search-control">
+            <span class="sr-only">Search products</span>
+            <input type="search" name="q" value="{{ search }}" placeholder="Search the collection">
+            <button type="submit" class="search-submit" aria-label="Search">⌕</button>
+        </label>
+        <label class="filter-control">
+            <span class="sr-only">Filter by category</span>
+            <select name="category_id" aria-label="Filter by category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="filter-control">
+            <span class="sr-only">Shop for</span>
+            <select name="audience" aria-label="Shop for">
+                <option value="">All collections</option>
+                {% for audience in audiences %}
+                    <option value="{{ audience }}" {% if selected_audience == audience %}selected{% endif %}>
+                        {{ audience }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="filter-control">
+            <span class="sr-only">Sort products</span>
+            <select name="sort" aria-label="Sort products">
+                <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="price-low" {% if sort == 'price-low' %}selected{% endif %}>Price: low to high</option>
+                <option value="price-high" {% if sort == 'price-high' %}selected{% endif %}>Price: high to low</option>
+            </select>
+        </label>
+        <button class="button button-outline filter-apply" type="submit">Apply</button>
+    </form>
+
+    <div class="catalog-meta">
+        <span>{{ products|length }} {% if products|length == 1 %}piece{% else %}pieces{% endif %}</span>
+        {% if search %}<span>Search: “{{ search }}”</span>{% endif %}
+        {% if selected_audience %}<span>Collection: {{ selected_audience }}</span>{% endif %}
+    </div>
+
+    {% if products %}
+        <div class="product-grid">
+            {% for product in products %}
+                {{ product_card(product) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="eyebrow">Nothing just yet</p>
+            <h2>No pieces found.</h2>
+            <p>Try another search or clear your filters.</p>
+            <a class="button button-dark" href="{{ url_for('products') }}">See all products</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

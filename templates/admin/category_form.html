@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ page_title }} — FOOTERA Admin{% endblock %}
+{% block section_name %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Catalog structure</p><h1>{{ page_title }}</h1><p>Keep category names clear and easy to browse.</p></div>
+    <a class="admin-button admin-button-secondary" href="{{ url_for('admin_categories') }}">← Back to categories</a>
+</div>
+<section class="admin-panel form-panel">
+    <form class="admin-form" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-field">
+            Category name
+            <input type="text" name="name" value="{{ category.name if category else '' }}" maxlength="100" required>
+        </label>
+        <label class="form-field">
+            Description
+            <textarea name="description" rows="5" maxlength="5000">{{ category.description if category and category.description else '' }}</textarea>
+        </label>
+        {% if category %}
+            <label class="checkbox-field">
+                <input type="checkbox" name="is_active" value="1" {% if category.is_active %}checked{% endif %}>
+                <span><strong>Active category</strong><small>Inactive categories are hidden from storefront filters.</small></span>
+            </label>
+        {% endif %}
+        <div class="form-footer">
+            <a class="admin-button admin-button-secondary" href="{{ url_for('admin_categories') }}">Cancel</a>
+            <button class="admin-button admin-button-primary" type="submit">{{ 'Save changes' if category else 'Add category' }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

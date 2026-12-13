@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Payments — FOOTERA Admin{% endblock %}
+{% block section_name %}Payments{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Transactions</p><h1>Payments</h1><p>Payment method, status, and recorded order amount.</p></div>
+</div>
+<section class="admin-panel">
+    {% if payments %}
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Method</th><th>Reference</th><th>Status</th><th>Amount</th></tr></thead>
+                <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td><strong>{{ payment.order_number }}</strong></td>
+                            <td>{{ payment.customer_name }}</td>
+                            <td>{{ payment.created_at.strftime('%b %d, %Y') if payment.created_at else '—' }}</td>
+                            <td>{{ payment.method|replace('_', ' ') }}</td>
+                            <td class="muted-cell">{{ payment.reference or '—' }}</td>
+                            <td><span class="status-chip {% if payment.status|upper == 'PAID' %}status-positive{% endif %}">{{ payment.status|replace('_', ' ')|title }}</span></td>
+                            <td>{{ payment.amount|money }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="panel-empty"><p>Recorded payments will appear here.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_product_card.html" import product_card %}
+
+{% block title %}FOOTERA — Everyday, considered{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">A more thoughtful everyday</p>
+        <h1>Good things.<br>Made to be lived in.</h1>
+        <p class="hero-intro">Meet a collection of everyday essentials chosen for comfort, simplicity, and a lighter touch.</p>
+        <a class="button button-dark" href="{{ url_for('products') }}">Shop the collection <span aria-hidden="true">→</span></a>
+        <span class="hero-note">Easy pieces. Considered materials. Everyday comfort.</span>
+    </div>
+    <div class="hero-image">
+        <img src="{{ hero_image }}" alt="A man walking in white sneakers on a basketball court">
+        <span class="hero-image-caption">Comfort, made for every step.</span>
+    </div>
+</section>
+
+<section class="section audience-section" aria-labelledby="audience-heading">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">A collection for everyone</p>
+            <h2 id="audience-heading">Shop by collection</h2>
+        </div>
+    </div>
+    <div class="audience-grid">
+        {% for audience in audiences %}
+            <a class="audience-card" href="{{ url_for('products', audience=audience) }}">
+                <span>{{ audience }}</span>
+                <span aria-hidden="true">↗</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section category-section" id="categories">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Find your everyday</p>
+            <h2>Shop by category</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('products') }}">View everything <span aria-hidden="true">→</span></a>
+    </div>
+    {% if categories %}
+        <div class="category-grid">
+            {% for category in categories %}
+                <a class="category-card" href="{{ url_for('products', category_id=category.id) }}">
+                    <div class="category-art">
+                        <div class="category-image-set category-image-set-{{ category.preview_images|length }}">
+                            {% for image_url in category.preview_images %}
+                                <img src="{{ image_url|image_src }}" alt="" loading="lazy">
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <span>{{ category.name }}</span>
+                    <span class="category-arrow" aria-hidden="true">↗</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-note">Categories will appear here as they are added to the catalog.</p>
+    {% endif %}
+</section>
+
+<section class="section product-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Picked for you</p>
+            <h2>Featured essentials</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('products') }}">Shop all <span aria-hidden="true">→</span></a>
+    </div>
+    {% if featured_products %}
+        <div class="product-grid">
+            {% for product in featured_products %}
+                {{ product_card(product) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-note">New products are on their way.</p>
+    {% endif %}
+</section>
+
+<section class="editorial">
+    <div class="editorial-image">
+        <img src="{{ editorial_image }}" alt="A man tying the laces of a white sneaker" loading="lazy">
+    </div>
+    <div class="editorial-copy">
+        <p class="eyebrow">Less, but better</p>
+        <h2>Room for the things that matter.</h2>
+        <p>A small collection can go a long way. Find pieces that feel right, work hard, and fit into the rhythm of your day.</p>
+        <a class="text-link" href="{{ url_for('products') }}">Explore the edit <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<section class="section product-section" id="new-arrivals">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Just found their way here</p>
+            <h2>New arrivals</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('products', sort='newest') }}">See what’s new <span aria-hidden="true">→</span></a>
+    </div>
+    {% if new_arrivals %}
+        <div class="product-grid">
+            {% for product in new_arrivals %}
+                {{ product_card(product) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-note">New arrivals will appear here soon.</p>
+    {% endif %}
+</section>
+
+<section class="section product-section bestseller-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Loved in everyday life</p>
+            <h2>Bestselling pieces</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('products') }}">Discover more <span aria-hidden="true">→</span></a>
+    </div>
+    {% if bestsellers %}
+        <div class="product-grid">
+            {% for product in bestsellers %}
+                {{ product_card(product) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-note">Customer favorites will appear here.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.product_name }} — FOOTERA{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+    <a href="{{ url_for('home') }}">Home</a><span aria-hidden="true">/</span>
+    <a href="{{ url_for('products') }}">Shop</a><span aria-hidden="true">/</span>
+    <span>{{ product.product_name }}</span>
+</div>
+<section class="product-detail section">
+    <div class="detail-gallery" data-product-gallery>
+        <div class="detail-image">
+            <img
+                data-gallery-main
+                src="{{ product_gallery[0].image_url|image_src if product_gallery else product.image_url|image_src }}"
+                alt="{{ product.product_name }}"
+            >
+        </div>
+        {% if product_gallery|length > 1 %}
+            <div class="product-gallery-thumbnails" role="group" aria-label="Product images">
+                {% for image in product_gallery %}
+                    <button
+                        class="product-gallery-thumbnail{% if loop.first %} is-active{% endif %}"
+                        type="button"
+                        data-gallery-image
+                        data-gallery-src="{{ image.image_url|image_src }}"
+                        aria-label="View product image {{ loop.index }}"
+                        aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                    >
+                        <img src="{{ image.image_url|image_src }}" alt="">
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    <div class="detail-copy">
+        <p class="eyebrow">{{ product.audience }} · {% if product.brand %}{{ product.brand }} · {% endif %}{{ product.category_name or 'Everyday essentials' }}</p>
+        <h1>{{ product.product_name }}</h1>
+        {% if product.short_description %}
+            <p class="detail-lede">{{ product.short_description }}</p>
+        {% endif %}
+        <div class="detail-price">
+            <span>{{ product.display_price|money }}</span>
+            {% if product.display_price < product.price %}
+                <s>{{ product.price|money }}</s>
+            {% endif %}
+        </div>
+        {% if product.description %}
+            <p class="detail-description">{{ product.description }}</p>
+        {% endif %}
+        {% if product.stock_quantity > 0 %}
+            <p class="stock-note"><span class="stock-dot"></span> In stock · {{ product.stock_quantity }} available{% if colors or sizes %} across the options{% endif %}</p>
+            <form class="add-to-cart-form" method="post" action="{{ url_for('add_to_cart', product_id=product.product_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if colors %}
+                    <fieldset class="product-variant-field">
+                        <legend>Choose a color</legend>
+                        <div class="color-choice-list">
+                            {% for color in colors %}
+                                <label class="color-choice">
+                                    <input type="radio" name="color" value="{{ color.color_name }}" required>
+                                    <span class="color-swatch" style="--swatch-color: {{ color.color_code }}" aria-hidden="true"></span>
+                                    <span>{{ color.color_name }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                {% endif %}
+                {% if sizes %}
+                    <label class="product-size-control">
+                        <span>Choose a size</span>
+                        <select name="size" required>
+                            <option value="">Select a size</option>
+                            {% for size in sizes %}
+                                <option value="{{ size.size_label }}">{{ size.size_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                {% endif %}
+                <label class="quantity-control">
+                    <span>Quantity</span>
+                    <input type="number" name="quantity" min="1" max="{{ product.stock_quantity }}" value="1" required>
+                </label>
+                <button class="button button-dark button-wide" type="submit">
+                    {{ 'Add to cart' if session.get('role') == 'customer' else 'Sign in to add to cart' }}
+                </button>
+            </form>
+        {% else %}
+            <p class="stock-note stock-empty">Currently unavailable</p>
+            <button class="button button-dark button-wide" type="button" disabled>Sold out</button>
+        {% endif %}
+        <div class="detail-promise">
+            <span>Thoughtfully selected</span>
+            <span>Easy everyday comfort</span>
+            <span>Simple, considered design</span>
+        </div>
+    </div>
+</section>
+{% endblock %}

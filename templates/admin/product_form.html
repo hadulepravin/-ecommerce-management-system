@@ -1,0 +1,246 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ page_title }} — FOOTERA Admin{% endblock %}
+{% block section_name %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Catalog</p><h1>{{ page_title }}</h1><p>Product information appears on the customer storefront.</p></div>
+    <a class="admin-button admin-button-secondary" href="{{ url_for('admin_products') }}">← Back to products</a>
+</div>
+<section class="admin-panel form-panel">
+    <form class="admin-form" method="post" enctype="multipart/form-data"
+          action="{{ url_for('edit_product', product_id=product.id) if product else url_for('add_product') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <label class="form-field form-field-wide">
+                Product name
+                <input type="text" name="name" value="{{ product.name if product else '' }}" maxlength="180">
+                <small>{% if product %}Leave blank to keep the current name.{% else %}Optional. A name is generated if blank.{% endif %}</small>
+            </label>
+            <label class="form-field">
+                Category
+                <select name="category_id">
+                    <option value="">Choose a category</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if product and product.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                <small>Optional.</small>
+            </label>
+            <label class="form-field">
+                Shop for
+                <select name="audience">
+                    {% for audience in audiences %}
+                        <option value="{{ audience }}" {% if product and product.audience == audience %}selected{% elif not product and audience == 'Unisex' %}selected{% endif %}>
+                            {{ audience }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <small>Optional. Choose Men, Women, Kids, or Unisex; defaults to Unisex.</small>
+            </label>
+            <label class="form-field">
+                Shoes Brand
+                <select name="brand">
+                    <option value="">Select a shoe brand</option>
+                    {% if product and product.brand and product.brand not in brands %}
+                        <option value="{{ product.brand }}" selected>{{ product.brand }}</option>
+                    {% endif %}
+                    {% for brand in brands %}
+                        <option value="{{ brand }}" {% if product and product.brand == brand %}selected{% endif %}>{{ brand }}</option>
+                    {% endfor %}
+                </select>
+                <small>Optional.</small>
+            </label>
+            <label class="form-field">
+                SKU
+                <input type="text" name="sku" value="{{ product.sku if product else '' }}" maxlength="180">
+                <small>{% if product %}Leave blank to keep the current SKU.{% else %}Optional. A unique SKU is generated if blank.{% endif %}</small>
+            </label>
+            <fieldset class="product-option-field form-field-wide">
+                <legend>Product Colors</legend>
+                <div class="product-option-rows" id="product-color-options">
+                    {% if product_colors %}
+                        {% for color in product_colors %}
+                            <div class="product-option-row color-option-row">
+                                <label class="form-field">
+                                    Color name
+                                    <input type="text" name="color_name" value="{{ color.color_name }}" maxlength="50">
+                                </label>
+                                <label class="form-field">
+                                    Choose color
+                                    <input class="color-picker" type="color" value="{{ color.color_code }}" data-color-picker>
+                                </label>
+                                <label class="form-field">
+                                    HEX code
+                                    <input type="text" name="color_code" value="{{ color.color_code }}" placeholder="#000000" maxlength="7" pattern="#[0-9A-Fa-f]{6}" data-color-code>
+                                </label>
+                                <button class="admin-button admin-button-secondary option-remove" type="button" data-remove-option>Remove</button>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="product-option-row color-option-row">
+                            <label class="form-field">
+                                Color name
+                                <input type="text" name="color_name" maxlength="50">
+                            </label>
+                            <label class="form-field">
+                                Choose color
+                                <input class="color-picker" type="color" value="#000000" data-color-picker>
+                            </label>
+                            <label class="form-field">
+                                HEX code
+                                <input type="text" name="color_code" placeholder="#000000" maxlength="7" pattern="#[0-9A-Fa-f]{6}" data-color-code>
+                            </label>
+                            <button class="admin-button admin-button-secondary option-remove" type="button" data-remove-option>Remove</button>
+                        </div>
+                    {% endif %}
+                </div>
+                <button class="admin-button admin-button-secondary option-add" type="button" data-add-option="color">Add color</button>
+                <small>Enter a color name and code. Customers can choose a color when ordering.</small>
+            </fieldset>
+            <template id="color-option-template">
+                <div class="product-option-row color-option-row">
+                    <label class="form-field">
+                        Color name
+                        <input type="text" name="color_name" maxlength="50">
+                    </label>
+                    <label class="form-field">
+                        Choose color
+                        <input class="color-picker" type="color" value="#000000" data-color-picker>
+                    </label>
+                    <label class="form-field">
+                        HEX code
+                        <input type="text" name="color_code" placeholder="#000000" maxlength="7" pattern="#[0-9A-Fa-f]{6}" data-color-code>
+                    </label>
+                    <button class="admin-button admin-button-secondary option-remove" type="button" data-remove-option>Remove</button>
+                </div>
+            </template>
+            <fieldset class="product-option-field form-field-wide">
+                <legend>Shoe Sizes</legend>
+                <div class="product-option-rows" id="product-size-options">
+                    {% if product_sizes %}
+                        {% for size in product_sizes %}
+                            <div class="product-option-row size-option-row">
+                                <label class="form-field">
+                                    Size
+                                    <input type="text" name="size_label" value="{{ size.size_label }}" maxlength="20" placeholder="e.g. UK 7">
+                                </label>
+                                <button class="admin-button admin-button-secondary option-remove" type="button" data-remove-option>Remove</button>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="product-option-row size-option-row">
+                            <label class="form-field">
+                                Size
+                                <input type="text" name="size_label" maxlength="20" placeholder="e.g. UK 7">
+                            </label>
+                            <button class="admin-button admin-button-secondary option-remove" type="button" data-remove-option>Remove</button>
+                        </div>
+                    {% endif %}
+                </div>
+                <button class="admin-button admin-button-secondary option-add" type="button" data-add-option="size">Add size</button>
+                <small>Sizes share the product’s total stock. Customers select one size per cart line.</small>
+            </fieldset>
+            <template id="size-option-template">
+                <div class="product-option-row size-option-row">
+                    <label class="form-field">
+                        Size
+                        <input type="text" name="size_label" maxlength="20" placeholder="e.g. UK 7">
+                    </label>
+                    <button class="admin-button admin-button-secondary option-remove" type="button" data-remove-option>Remove</button>
+                </div>
+            </template>
+            <label class="form-field">
+                Price
+                <input type="number" name="price" value="{{ product.price if product else '' }}" min="0.01" step="0.01" required>
+                <small>Required. Other product details are optional.</small>
+            </label>
+            <label class="form-field">
+                Stock quantity
+                <input type="number" name="stock" value="{{ product.stock if product else 0 }}" min="0" step="1">
+                <small>Optional. Defaults to 0.</small>
+            </label>
+            <div class="form-field form-field-wide">
+                <span>Product cover image</span>
+                <div class="product-image-field">
+                    <div class="product-image-preview" id="product-image-preview">
+                        {% if product and product.image_url %}
+                            <img src="{{ product.image_url|image_src }}" alt="Current product image">
+                        {% else %}
+                            <span class="product-image-placeholder">Image preview</span>
+                        {% endif %}
+                    </div>
+                    <div class="image-upload-column">
+                        <input
+                            class="image-file-input"
+                            id="product-image-input"
+                            type="file"
+                            name="image"
+                            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                        >
+                        <label class="image-drop-zone" id="product-image-drop-zone" for="product-image-input">
+                            <span class="image-upload-icon" aria-hidden="true">↑</span>
+                            <strong>Drop an image here or browse</strong>
+                            <small>JPG, PNG, or WEBP · Maximum 8 MB</small>
+                            <span class="image-file-name" id="product-image-name">
+                                {% if product and product.image_url %}Current image · Choose a file to replace it{% else %}No image selected{% endif %}
+                            </span>
+                        </label>
+                        <small id="product-image-help" aria-live="polite">
+                            {% if product and product.image_url %}Leave blank to keep the current cover image.{% else %}Optional. Leave blank to use the placeholder image.{% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <fieldset class="product-option-field product-gallery-field form-field-wide">
+                <legend>Additional product images</legend>
+                {% if product_images %}
+                    <div class="product-gallery-admin">
+                        {% for image in product_images %}
+                            <label class="product-gallery-admin-item">
+                                <img src="{{ image.image_url|image_src }}" alt="Additional product image {{ loop.index }}">
+                                <span>
+                                    <input type="checkbox" name="remove_gallery_image" value="{{ image.id }}">
+                                    Remove image {{ loop.index }}
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <label class="form-field">
+                    Add more images
+                    <input
+                        id="product-gallery-images"
+                        type="file"
+                        name="gallery_images"
+                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                        multiple
+                    >
+                </label>
+                <small id="product-gallery-help" aria-live="polite">
+                    Select up to 5 extra JPG, PNG, or WEBP images. Each image can be up to 8 MB.
+                </small>
+            </fieldset>
+            <fieldset class="status-field form-field-wide">
+                <legend>Status</legend>
+                <div class="status-options">
+                    <label class="status-option">
+                        <input type="radio" name="is_active" value="1" {% if not product or product.is_active %}checked{% endif %}>
+                        <span>Active</span>
+                    </label>
+                    <label class="status-option">
+                        <input type="radio" name="is_active" value="0" {% if product and not product.is_active %}checked{% endif %}>
+                        <span>Inactive</span>
+                    </label>
+                </div>
+                <small>Active products are visible on the customer storefront.</small>
+            </fieldset>
+        </div>
+        <div class="form-footer">
+            <a class="admin-button admin-button-secondary" href="{{ url_for('admin_products') }}">Cancel</a>
+            <button class="admin-button admin-button-primary" type="submit">{{ 'Save changes' if product else 'Add product' }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

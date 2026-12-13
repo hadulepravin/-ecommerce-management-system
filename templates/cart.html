@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Your cart — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="page-heading section">
+    <p class="eyebrow">A few good things</p>
+    <h1>Your cart</h1>
+    <p>Take a look before your essentials make their way to you.</p>
+</section>
+<section class="cart-layout section">
+    {% if items %}
+        <div class="cart-list">
+            {% for item in items %}
+                <article class="cart-row">
+                    <a class="cart-image" href="{{ url_for('product_detail', product_id=item.product_id) }}">
+                        <img src="{{ item.image_url|image_src }}" alt="{{ item.product_name }}">
+                    </a>
+                    <div class="cart-item-copy">
+                        <p class="eyebrow">Everyday essential</p>
+                        <h2><a href="{{ url_for('product_detail', product_id=item.product_id) }}">{{ item.product_name }}</a></h2>
+                        <span class="cart-unit-price">{{ item.unit_price|money }} each</span>
+                        {% if item.selected_color or item.selected_size %}
+                            <div class="cart-variant-details">
+                                {% if item.selected_color %}
+                                    <span><i class="cart-color-swatch" style="--swatch-color: {{ item.selected_color_code }}" aria-hidden="true"></i>Color: {{ item.selected_color }}</span>
+                                {% endif %}
+                                {% if item.selected_size %}<span>Size: {{ item.selected_size }}</span>{% endif %}
+                            </div>
+                        {% endif %}
+                        <form class="cart-actions" method="post" action="{{ url_for('update_cart_item', cart_item_id=item.cart_item_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label class="sr-only" for="quantity-{{ item.cart_item_id }}">Quantity for {{ item.product_name }}</label>
+                            <input id="quantity-{{ item.cart_item_id }}" type="number" name="quantity" min="1" max="{{ item.stock }}" value="{{ item.quantity }}" required>
+                            <button class="text-button" type="submit">Update</button>
+                        </form>
+                        <form method="post" action="{{ url_for('remove_cart_item', cart_item_id=item.cart_item_id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="remove-button" type="submit">Remove</button>
+                        </form>
+                    </div>
+                    <strong class="cart-line-total">{{ item.line_total|money }}</strong>
+                </article>
+            {% endfor %}
+            <a class="text-link continue-link" href="{{ url_for('products') }}">← Continue shopping</a>
+        </div>
+        <aside class="order-summary">
+            <p class="eyebrow">The numbers</p>
+            <h2>Order summary</h2>
+            <div class="summary-line"><span>Subtotal</span><span>{{ total|money }}</span></div>
+            <div class="summary-line"><span>Delivery</span><span>Calculated at checkout</span></div>
+            <div class="summary-total"><span>Total</span><strong>{{ total|money }}</strong></div>
+            <a class="button button-dark button-wide" href="{{ url_for('checkout') }}">Continue to checkout</a>
+            <p class="summary-note">Taxes, if applicable, are included in the listed prices.</p>
+        </aside>
+    {% else %}
+        <div class="empty-state cart-empty">
+            <p class="eyebrow">Nothing in here just yet</p>
+            <h2>Your cart is taking a breather.</h2>
+            <p>Find something useful for your everyday.</p>
+            <a class="button button-dark" href="{{ url_for('products') }}">Explore the collection</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

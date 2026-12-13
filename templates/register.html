@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Create an account — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-visual auth-visual-register">
+        <p class="eyebrow">Start with the good stuff</p>
+        <h1>Everyday can<br>feel different.</h1>
+        <p>Create an account to keep your favorite essentials close.</p>
+    </div>
+    <div class="auth-panel">
+        <p class="eyebrow">Join FOOTERA</p>
+        <h2>Create your account</h2>
+        <p class="auth-intro">A few details and you’re all set.</p>
+        <form class="stacked-form" method="post" action="{{ url_for('register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>
+                Full name
+                <input type="text" name="full_name" autocomplete="name" required maxlength="120">
+            </label>
+            <label>
+                Email address
+                <input type="email" name="email" autocomplete="email" required maxlength="120">
+            </label>
+            <label>
+                Mobile number
+                <input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+91 98765 43210">
+            </label>
+            <label>
+                Password
+                <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="256" required>
+                <small>Use at least 8 characters.</small>
+            </label>
+            <button class="button button-dark button-wide" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('customer_login') }}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}

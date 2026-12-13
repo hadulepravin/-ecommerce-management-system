@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Orders — FOOTERA Admin{% endblock %}
+{% block section_name %}Orders{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Fulfillment</p><h1>Orders</h1><p>Review purchases and keep order progress up to date.</p></div>
+</div>
+<section class="admin-panel">
+    {% if orders %}
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Order date</th><th>Total</th><th>Payment</th><th>Order status</th><th>Update</th></tr></thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.created_at.strftime('%b %d, %Y') if order.created_at else '—' }}</td>
+                            <td>{{ order.total_amount|money }}</td>
+                            <td><span class="status-chip {% if order.payment_status|upper == 'PAID' %}status-positive{% endif %}">{{ order.payment_status|replace('_', ' ')|title }}</span></td>
+                            <td><span class="status-chip">{{ order.order_status|replace('_', ' ')|title }}</span></td>
+                            <td>
+                                <form class="inline-update-form order-status-form" method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <label class="sr-only" for="status-{{ order.id }}">Status for order {{ order.order_number }}</label>
+                                    <select id="status-{{ order.id }}" name="status">
+                                        {% for status in statuses %}
+                                            <option value="{{ status }}" {% if order.order_status|upper == status %}selected{% endif %}>{{ status|replace('_', ' ')|title }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="admin-button admin-button-small admin-button-secondary" type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="panel-empty"><span class="empty-icon">↗</span><p>Customer orders will appear here.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

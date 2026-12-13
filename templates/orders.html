@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Your orders — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="page-heading section">
+    <p class="eyebrow">A little history</p>
+    <h1>Your orders</h1>
+    <p>All the good things you’ve brought into your everyday.</p>
+</section>
+<section class="orders-section section">
+    {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+                <article class="order-card">
+                    <div>
+                        <p class="eyebrow">Order {{ order.order_number }}</p>
+                        <p class="order-date">{{ order.created_at.strftime('%B %d, %Y') if order.created_at else '' }}</p>
+                    </div>
+                    <span class="status-pill">{{ order.order_status|replace('_', ' ')|title }}</span>
+                    <span class="order-payment">{{ order.payment_status|replace('_', ' ')|title if order.payment_status else 'Payment pending' }}</span>
+                    <strong>{{ order.total_amount|money }}</strong>
+                    <a class="text-link" href="{{ url_for('order_detail', order_id=order.order_id) }}">View order</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="eyebrow">A fresh start</p>
+            <h2>No orders just yet.</h2>
+            <p>When you find something you love, your orders will show up here.</p>
+            <a class="button button-dark" href="{{ url_for('products') }}">Explore the collection</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

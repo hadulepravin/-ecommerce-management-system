@@ -1,0 +1,87 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard — FOOTERA Admin{% endblock %}
+{% block section_name %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div>
+        <p class="admin-eyebrow">Store overview</p>
+        <h1>Good to see you, {{ session.get('full_name', 'Admin').split(' ')[0] }}.</h1>
+        <p>Here’s what’s happening with your store today.</p>
+    </div>
+    <a class="admin-button admin-button-primary" href="{{ url_for('add_product') }}">＋ Add product</a>
+</div>
+
+<section class="stat-grid" aria-label="Store statistics">
+    <article class="stat-card">
+        <span class="stat-label">Total products</span>
+        <strong>{{ stats.products }}</strong>
+        <a href="{{ url_for('admin_products') }}">View products <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Customers</span>
+        <strong>{{ stats.customers }}</strong>
+        <a href="{{ url_for('admin_customers') }}">View customers <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Orders</span>
+        <strong>{{ stats.orders }}</strong>
+        <a href="{{ url_for('admin_orders') }}">Manage orders <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="stat-card stat-card-sales">
+        <span class="stat-label">Total sales</span>
+        <strong>{{ stats.sales|money }}</strong>
+        <a href="{{ url_for('admin_reports') }}">View reports <span aria-hidden="true">→</span></a>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <section class="admin-panel">
+        <div class="panel-heading">
+            <div><p class="admin-eyebrow">Latest activity</p><h2>Recent orders</h2></div>
+            <a href="{{ url_for('admin_orders') }}">All orders <span aria-hidden="true">→</span></a>
+        </div>
+        {% if recent_orders %}
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td><strong>{{ order.order_number }}</strong></td>
+                                <td>{{ order.customer_name }}</td>
+                                <td>{{ order.created_at.strftime('%b %d, %Y') if order.created_at else '—' }}</td>
+                                <td><span class="status-chip">{{ order.status|replace('_', ' ')|title }}</span></td>
+                                <td>{{ order.total_amount|money }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="panel-empty"><span class="empty-icon">↗</span><p>New orders will show up here.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="admin-panel low-stock-panel">
+        <div class="panel-heading">
+            <div><p class="admin-eyebrow">Stock watch</p><h2>Low stock</h2></div>
+            <a href="{{ url_for('admin_inventory') }}">Inventory <span aria-hidden="true">→</span></a>
+        </div>
+        {% if low_stock_products %}
+            <ul class="low-stock-list">
+                {% for product in low_stock_products %}
+                    <li>
+                        <span class="stock-indicator"></span>
+                        <span class="low-stock-name">{{ product.name }}<small>{{ product.sku }}</small></span>
+                        <strong>{{ product.stock }} left</strong>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="panel-empty"><span class="empty-icon">✓</span><p>Everything is comfortably stocked.</p></div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

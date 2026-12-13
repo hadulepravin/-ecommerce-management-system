@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Customers — FOOTERA Admin{% endblock %}
+{% block section_name %}Customers{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Community</p><h1>Customers</h1><p>Registered customer accounts and order activity.</p></div>
+</div>
+<section class="admin-panel">
+    {% if customers %}
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Customer</th><th>Email</th><th>Joined</th><th>Orders</th><th>Lifetime order value</th><th></th></tr></thead>
+                <tbody>
+                    {% for customer in customers %}
+                        <tr>
+                            <td><strong>{{ customer.name }}</strong>{% if customer.phone %}<small class="table-subtext">{{ customer.phone }}</small>{% endif %}</td>
+                            <td>{{ customer.email }}</td>
+                            <td>{{ customer.created_at.strftime('%b %d, %Y') if customer.created_at else '—' }}</td>
+                            <td>{{ customer.order_count }}</td>
+                            <td>{{ customer.lifetime_value|money }}</td>
+                            <td><a class="action-link" href="{{ url_for('admin_customer_detail', customer_id=customer.id) }}">Order history →</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="panel-empty"><p>Customer accounts will appear here when they register.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

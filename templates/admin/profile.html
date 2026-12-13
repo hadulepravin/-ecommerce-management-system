@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Admin profile — FOOTERA{% endblock %}
+{% block section_name %}Profile{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div>
+        <p class="admin-eyebrow">Account</p>
+        <h1>Administrator profile</h1>
+        <p>Profile details for your store management account.</p>
+    </div>
+    <a class="admin-button admin-button-secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+
+<section class="admin-panel profile-panel" aria-label="Administrator profile details">
+    <div class="profile-card-heading">
+        <span class="profile-avatar profile-avatar-large">{{ profile.name[:1]|upper }}</span>
+        <div>
+            <p class="admin-eyebrow">Administrator</p>
+            <h2>{{ profile.name }}</h2>
+        </div>
+    </div>
+    <dl class="profile-details">
+        <div>
+            <dt>Full name</dt>
+            <dd>{{ profile.name }}</dd>
+        </div>
+        <div>
+            <dt>Email address</dt>
+            <dd>{{ profile.email }}</dd>
+        </div>
+        <div>
+            <dt>Account role</dt>
+            <dd>{{ profile.role|title }}</dd>
+        </div>
+        <div>
+            <dt>Member since</dt>
+            <dd>{{ profile.created_at.strftime('%B %d, %Y') if profile.created_at else '—' }}</dd>
+        </div>
+    </dl>
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="page-heading section">
+    <p class="eyebrow">Almost yours</p>
+    <h1>Checkout</h1>
+    <p>Where should we send your everyday essentials?</p>
+</section>
+<form class="checkout-layout section" method="post" action="{{ url_for('checkout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="checkout-fields">
+        <section class="checkout-card">
+            <div class="checkout-section-heading">
+                <span class="step-number">01</span>
+                <div><p class="eyebrow">Delivery</p><h2>Your address</h2></div>
+            </div>
+            {% if addresses %}
+                <label class="form-label" for="address-select">Saved addresses</label>
+                <select id="address-select" name="address_id" class="address-select">
+                    <option value="">Add a new delivery address</option>
+                    {% for address in addresses %}
+                        <option value="{{ address.id }}" {% if address.is_default or (loop.first and not addresses|selectattr('is_default')|list) %}selected{% endif %}>
+                            {{ address.label }} · {{ address.line1 }}, {{ address.city }}
+                        </option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <input id="address-select" type="hidden" name="address_id" value="">
+            {% endif %}
+            <fieldset class="address-fields" id="new-address-fields">
+                <legend class="sr-only">New delivery address</legend>
+                <div class="form-two-column">
+                    <label>Full name<input type="text" name="full_name" autocomplete="name" maxlength="120"></label>
+                    <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>
+                </div>
+                <label>Address line<input type="text" name="line1" autocomplete="address-line1" maxlength="255"></label>
+                <label>Apartment, suite, etc. <span class="optional">(optional)</span><input type="text" name="line2" autocomplete="address-line2" maxlength="255"></label>
+                <div class="form-two-column">
+                    <label>City<input type="text" name="city" autocomplete="address-level2" maxlength="100"></label>
+                    <label>State / region<input type="text" name="state" autocomplete="address-level1" maxlength="100"></label>
+                </div>
+                <div class="form-two-column">
+                    <label>Postal code<input type="text" name="postal_code" autocomplete="postal-code" maxlength="20"></label>
+                    <label>Country<input type="text" name="country" autocomplete="country-name" maxlength="100"></label>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="checkout-card">
+            <div class="checkout-section-heading">
+                <span class="step-number">02</span>
+                <div><p class="eyebrow">Payment</p><h2>Choose how to pay</h2></div>
+            </div>
+            <label class="payment-option">
+                <input type="radio" name="payment_method" value="DEMO_UPI" checked>
+                <span><strong>Demo UPI · simulated</strong><small>No payment gateway is connected. No real UPI ID, bank, or card details are collected.</small></span>
+            </label>
+            <label class="payment-option">
+                <input type="radio" name="payment_method" value="COD">
+                <span><strong>Cash on delivery</strong><small>Pay when your order arrives.</small></span>
+            </label>
+        </section>
+    </div>
+
+    <aside class="order-summary checkout-summary">
+        <p class="eyebrow">The final details</p>
+        <h2>Your order</h2>
+        <div class="checkout-items">
+            {% for item in items %}
+                <div class="checkout-item">
+                    <img src="{{ item.image_url|image_src }}" alt="">
+                    <div>
+                        <span>{{ item.product_name }}</span>
+                        {% if item.selected_color or item.selected_size %}
+                            <small>{% if item.selected_color %}{{ item.selected_color }}{% endif %}{% if item.selected_color and item.selected_size %} · {% endif %}{% if item.selected_size %}{{ item.selected_size }}{% endif %}</small>
+                        {% endif %}
+                        <small>Qty {{ item.quantity }}</small>
+                    </div>
+                    <strong>{{ item.line_total|money }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="summary-line"><span>Subtotal</span><span>{{ total|money }}</span></div>
+        <div class="summary-line"><span>Delivery</span><span>Free</span></div>
+        <div class="summary-total"><span>Total</span><strong>{{ total|money }}</strong></div>
+        <button class="button button-dark button-wide" type="submit">Place order</button>
+        <p class="summary-note">Demo UPI is simulated only. Your payment remains pending until you confirm on the next page.</p>
+    </aside>
+</form>
+{% endblock %}

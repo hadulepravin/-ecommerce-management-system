@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f3">
+    <title>{% block title %}Admin — FOOTERA{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <script defer src="{{ url_for('static', filename='js/site.js') }}"></script>
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <a class="admin-brand" href="{{ url_for('admin_dashboard') }}">
+            <span class="brand-mark">F</span>
+            <span><strong>FOOTERA</strong><small>Management</small></span>
+        </a>
+        <p class="sidebar-label">Workspace</p>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <a class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}"><span>01</span>Dashboard</a>
+            <a class="{% if request.endpoint in ['admin_products', 'add_product', 'edit_product'] %}active{% endif %}" href="{{ url_for('admin_products') }}"><span>02</span>Products</a>
+            <a class="{% if request.endpoint in ['admin_categories', 'add_category', 'edit_category'] %}active{% endif %}" href="{{ url_for('admin_categories') }}"><span>03</span>Categories</a>
+            <a class="{% if request.endpoint in ['admin_inventory', 'update_inventory'] %}active{% endif %}" href="{{ url_for('admin_inventory') }}"><span>04</span>Inventory</a>
+            <a class="{% if request.endpoint in ['admin_orders', 'update_order_status'] %}active{% endif %}" href="{{ url_for('admin_orders') }}"><span>05</span>Orders</a>
+            <a class="{% if request.endpoint in ['admin_customers', 'admin_customer_detail'] %}active{% endif %}" href="{{ url_for('admin_customers') }}"><span>06</span>Customers</a>
+            <a class="{% if request.endpoint == 'admin_payments' %}active{% endif %}" href="{{ url_for('admin_payments') }}"><span>07</span>Payments</a>
+            <a class="{% if request.endpoint == 'admin_reports' %}active{% endif %}" href="{{ url_for('admin_reports') }}"><span>08</span>Reports</a>
+            <a class="{% if request.endpoint == 'admin_register' %}active{% endif %}" href="{{ url_for('admin_register') }}"><span>09</span>Register admin</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a class="store-link" href="{{ url_for('home') }}">View storefront <span aria-hidden="true">↗</span></a>
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="logout-link" type="submit"><span>10</span>Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-sidebar">
+                <span class="sr-only">Toggle admin navigation</span>
+                <span></span><span></span>
+            </button>
+            <div class="topbar-title">
+                <span>Store management</span>
+                <span class="topbar-divider">/</span>
+                <strong>{% block section_name %}Overview{% endblock %}</strong>
+            </div>
+            <a class="admin-profile" href="{{ url_for('admin_profile') }}" aria-label="View admin profile">
+                <span class="profile-avatar">{{ session.get('full_name', 'A')[:1]|upper }}</span>
+                <span>{{ session.get('full_name', 'Administrator') }}</span>
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="admin-flashes" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="admin-flash admin-flash-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <main class="admin-content">
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="admin-footer">FOOTERA <span>·</span> {{ current_year }}</footer>
+    </div>
+</body>
+</html>

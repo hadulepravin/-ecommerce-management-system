@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Reports — FOOTERA Admin{% endblock %}
+{% block section_name %}Reports{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Store performance</p><h1>Reports</h1><p>A simple view of sales, bestsellers, and customer orders.</p></div>
+</div>
+<section class="report-total-card">
+    <span class="stat-label">Total paid sales</span>
+    <strong>{{ total_sales|money }}</strong>
+    <span>Based on recorded paid payments</span>
+</section>
+<div class="reports-grid">
+    <section class="admin-panel">
+        <div class="panel-heading"><div><p class="admin-eyebrow">Product performance</p><h2>Top-selling products</h2></div></div>
+        {% if top_products %}
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Product</th><th>Units sold</th><th>Sales amount</th></tr></thead>
+                    <tbody>
+                        {% for product in top_products %}
+                            <tr><td><strong>{{ product.product_name }}</strong></td><td>{{ product.units_sold }}</td><td>{{ product.sales_amount|money }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="panel-empty"><p>Product sales will appear after the first order.</p></div>
+        {% endif %}
+    </section>
+    <section class="admin-panel">
+        <div class="panel-heading"><div><p class="admin-eyebrow">Customer activity</p><h2>Orders per customer</h2></div></div>
+        {% if customer_orders %}
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>Customer</th><th>Orders</th><th>Order value</th></tr></thead>
+                    <tbody>
+                        {% for customer in customer_orders %}
+                            <tr>
+                                <td><a class="action-link" href="{{ url_for('admin_customer_detail', customer_id=customer.id) }}">{{ customer.name }}</a><small class="table-subtext">{{ customer.email }}</small></td>
+                                <td>{{ customer.order_count }}</td>
+                                <td>{{ customer.order_total|money }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="panel-empty"><p>Customer order activity will appear here.</p></div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm demo payment — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="page-heading section">
+    <p class="eyebrow">Payment simulation</p>
+    <h1>Demo UPI confirmation</h1>
+    <p>This is a college-project simulation. No payment gateway is connected and no money will be charged.</p>
+</section>
+<section class="demo-payment-section section">
+    <div class="checkout-card demo-payment-card">
+        <p class="eyebrow">Order {{ payment.order_number }}</p>
+        <h2>Confirm your demo payment</h2>
+        <div class="summary-line"><span>Payment method</span><strong>Demo UPI · simulated</strong></div>
+        <div class="summary-line"><span>Amount</span><strong>{{ payment.total_amount|money }}</strong></div>
+        <div class="demo-notice">
+            <strong>No financial details needed</strong>
+            <p>Do not enter a UPI ID, bank account, card number, or other payment credentials. Confirming only records a generated demo transaction reference.</p>
+        </div>
+        <form method="post" action="{{ url_for('confirm_demo_payment', order_id=payment.order_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="button button-dark button-wide" type="submit">Confirm simulated payment</button>
+        </form>
+        <a class="text-link demo-back-link" href="{{ url_for('order_detail', order_id=payment.order_id) }}">Return to order details</a>
+    </div>
+</section>
+{% endblock %}

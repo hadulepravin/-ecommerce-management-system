@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Register admin — FOOTERA Admin{% endblock %}
+{% block section_name %}Register admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div>
+        <p class="admin-eyebrow">Admin access</p>
+        <h1>Register an admin</h1>
+        <p>Create an admin account. The new administrator can then sign in separately.</p>
+    </div>
+    <a class="admin-button admin-button-secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+</div>
+<section class="admin-panel form-panel">
+    <form class="admin-form" method="post" action="{{ url_for('admin_register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-field">
+            Full name
+            <input type="text" name="full_name" autocomplete="name" maxlength="120" required>
+        </label>
+        <label class="form-field">
+            Email address
+            <input type="email" name="email" autocomplete="email" maxlength="120" required>
+        </label>
+        <label class="form-field">
+            Password
+            <input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="256" required>
+            <small>Use at least 8 characters. Passwords are stored as secure hashes.</small>
+        </label>
+        <label class="form-field">
+            Confirm password
+            <input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="256" required>
+        </label>
+        <div class="form-footer">
+            <a class="admin-button admin-button-secondary" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+            <button class="admin-button admin-button-primary" type="submit">Register admin</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_admin %}Admin sign in{% else %}Sign in{% endif %} — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-visual">
+        <p class="eyebrow">Good to have you here</p>
+        <h1>Make room for<br>the everyday.</h1>
+        <p>Your considered collection is just a sign-in away.</p>
+    </div>
+    <div class="auth-panel">
+        <p class="eyebrow">{% if is_admin %}Store access{% else %}Your account{% endif %}</p>
+        <h2>{% if is_admin %}Admin sign in{% else %}Welcome back{% endif %}</h2>
+        <p class="auth-intro">Sign in to continue to your account.</p>
+        <form class="stacked-form" method="post" action="{{ url_for('admin_login' if is_admin else 'customer_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>
+                Email address
+                <input type="email" name="email" autocomplete="email" required maxlength="120">
+            </label>
+            <label>
+                Password
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+            <button class="button button-dark button-wide" type="submit">Sign in</button>
+        </form>
+        {% if not is_admin %}
+            <p class="auth-switch">New around here? <a href="{{ url_for('register') }}">Create an account</a></p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="empty-state not-found">
+    <p class="eyebrow">A little detour</p>
+    <h1>We can’t find that piece.</h1>
+    <p>It may have moved on. Take a look at the rest of the collection.</p>
+    <a class="button button-dark" href="{{ url_for('products') }}">Shop all</a>
+</section>
+{% endblock %}

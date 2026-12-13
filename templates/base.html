@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <meta name="description" content="Thoughtful everyday essentials, selected with care.">
+    <title>{% block title %}FOOTERA{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+    <script defer src="{{ url_for('static', filename='js/site.js') }}"></script>
+</head>
+<body>
+    <div class="announcement">
+        <span>Considered essentials. Made for everyday living.</span>
+        <a href="{{ url_for('products') }}">Explore the collection <span aria-hidden="true">→</span></a>
+    </div>
+    <header class="site-header">
+        <a class="wordmark" href="{{ url_for('home') }}" aria-label="FOOTERA home">FOOTERA</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+            <span class="sr-only">Toggle navigation</span>
+            <span></span><span></span>
+        </button>
+        <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+            <form class="nav-search" role="search" method="get" action="{{ url_for('products') }}">
+                <label class="sr-only" for="header-product-search">Search products</label>
+                <input id="header-product-search" type="search" name="q"
+                       value="{{ request.args.get('q', '') }}" placeholder="Search products">
+                <button type="submit" aria-label="Search products"><span aria-hidden="true">⌕</span></button>
+            </form>
+            <a href="{{ url_for('products') }}">Shop</a>
+            <a href="{{ url_for('home') }}#new-arrivals">New arrivals</a>
+            {% if session.get('user_id') and session.get('role') == 'customer' %}
+                <a href="{{ url_for('my_orders') }}">Orders</a>
+                <a href="{{ url_for('view_cart') }}">Cart</a>
+                <form class="nav-form" method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-link" type="submit">Sign out</button>
+                </form>
+            {% elif session.get('user_id') and session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                <form class="nav-form" method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-link" type="submit">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('customer_login') }}">Sign in</a>
+                <a class="nav-join" href="{{ url_for('register') }}">Join us</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-stack" aria-live="polite">
+                {% for category, message in messages %}
+                    <p class="flash flash-{{ category }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-main">
+            <div>
+                <a class="wordmark footer-wordmark" href="{{ url_for('home') }}">FOOTERA</a>
+            </div>
+            <div class="footer-links">
+                <span class="footer-heading">Explore</span>
+                <a href="{{ url_for('products') }}">Shop all</a>
+                <a href="{{ url_for('home') }}#categories">Categories</a>
+                {% if session.get('user_id') and session.get('role') == 'customer' %}
+                    <a href="{{ url_for('my_orders') }}">Your orders</a>
+                {% else %}
+                    <a href="{{ url_for('customer_login') }}">Your account</a>
+                {% endif %}
+            </div>
+            <div class="footer-note">
+                <span class="footer-heading">A little more considered</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {{ current_year }} FOOTERA</span>
+            <span>Thoughtful by nature.</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Inventory — FOOTERA Admin{% endblock %}
+{% block section_name %}Inventory{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading">
+    <div><p class="admin-eyebrow">Stock control</p><h1>Inventory</h1><p>Low stock is {{ low_stock_threshold }} units or fewer.</p></div>
+    <a class="admin-button admin-button-secondary" href="{{ url_for('admin_products') }}">View products</a>
+</div>
+<section class="admin-panel">
+    {% if products %}
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Available stock</th><th>Update stock</th></tr></thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td><strong>{{ product.name }}</strong></td>
+                            <td class="muted-cell">{{ product.sku }}</td>
+                            <td>{{ product.category_name or 'Unassigned' }}</td>
+                            <td><span class="{% if product.stock <= low_stock_threshold %}stock-low{% else %}stock-good{% endif %}">{{ product.stock }}{% if product.stock <= low_stock_threshold %} · Low{% endif %}</span></td>
+                            <td>
+                                <form class="inline-update-form" method="post" action="{{ url_for('update_inventory', product_id=product.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <label class="sr-only" for="stock-{{ product.id }}">New stock for {{ product.name }}</label>
+                                    <input id="stock-{{ product.id }}" type="number" name="stock" min="0" step="1" value="{{ product.stock }}" required>
+                                    <button class="admin-button admin-button-small admin-button-secondary" type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="panel-empty"><p>Products will appear here when they are added.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

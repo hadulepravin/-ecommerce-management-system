@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.order_number }} — FOOTERA{% endblock %}
+
+{% block content %}
+<section class="page-heading section order-detail-heading">
+    <p class="eyebrow">Order details</p>
+    <h1>{{ order.order_number }}</h1>
+    <p>Placed {{ order.created_at.strftime('%B %d, %Y') if order.created_at else '' }}</p>
+    <div class="order-detail-statuses">
+        <span class="status-pill">{{ order.order_status|replace('_', ' ')|title }}</span>
+        <span class="status-pill">{{ (order.payment_status or 'PENDING')|replace('_', ' ')|title }}</span>
+    </div>
+</section>
+<section class="order-detail-layout section">
+    <div class="checkout-card order-detail-items">
+        <p class="eyebrow">In this order</p>
+        <h2>Order summary</h2>
+        {% for item in items %}
+            <div class="order-detail-item">
+                <div>
+                    <strong>{{ item.product_name }}</strong>
+                    <small>{{ item.unit_price|money }} each · Qty {{ item.quantity }}</small>
+                    {% if item.product_color_snapshot or item.product_size_snapshot %}
+                        <small>{% if item.product_color_snapshot %}{{ item.product_color_snapshot }}{% endif %}{% if item.product_color_snapshot and item.product_size_snapshot %} · {% endif %}{% if item.product_size_snapshot %}{{ item.product_size_snapshot }}{% endif %}</small>
+                    {% endif %}
+                </div>
+                <strong>{{ item.total_price|money }}</strong>
+            </div>
+        {% endfor %}
+        <div class="summary-line"><span>Subtotal</span><span>{{ order.subtotal|money }}</span></div>
+        <div class="summary-line"><span>Delivery</span><span>{{ order.shipping_charge|money }}</span></div>
+        {% if order.discount_amount %}
+            <div class="summary-line"><span>Discount</span><span>−{{ order.discount_amount|money }}</span></div>
+        {% endif %}
+        <div class="summary-total"><span>Total</span><strong>{{ order.total_amount|money }}</strong></div>
+    </div>
+    <aside class="order-detail-aside">
+        <section class="checkout-card">
+            <p class="eyebrow">Payment</p>
+            <h2>{% if order.payment_method == 'DEMO_UPI' %}Demo UPI · simulated{% elif order.payment_method == 'COD' %}Cash on delivery{% else %}Payment{% endif %}</h2>
+            <p class="payment-state">{{ (order.payment_status or 'PENDING')|replace('_', ' ')|title }}</p>
+            {% if order.payment_method == 'DEMO_UPI' and order.payment_status == 'PENDING' %}
+                <p class="summary-note">This is only a simulation. No real payment details are collected.</p>
+                <a class="button button-dark button-wide" href="{{ url_for('demo_payment', order_id=order.order_id) }}">Continue demo payment</a>
+            {% elif order.payment_method == 'DEMO_UPI' and order.payment_reference %}
+                <p class="summary-note">Demo reference: {{ order.payment_reference }}</p>
+            {% endif %}
+        </section>
+        <section class="checkout-card delivery-card">
+            <p class="eyebrow">Delivery</p>
+            <h2>Shipping address</h2>
+            {% if order.delivery_name %}
+                <address>
+                    {{ order.delivery_name }}<br>
+                    {{ order.delivery_phone }}<br>
+                    {{ order.line1 }}{% if order.line2 %}, {{ order.line2 }}{% endif %}<br>
+                    {{ order.city }}, {{ order.state }} {{ order.postal_code }}<br>
+                    {{ order.country }}
+                </address>
+            {% else %}
+                <p class="summary-note">The saved address is no longer available.</p>
+            {% endif %}
+        </section>
+    </aside>
+</section>
+<p class="section order-detail-back"><a class="text-link" href="{{ url_for('my_orders') }}">← Back to your orders</a></p>
+{% endblock %}
